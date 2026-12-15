@@ -12,7 +12,23 @@ is recorded in `changelog.md`.
 Intended for the build in progress. If this list stops being short it has
 stopped being true.
 
-Nothing at the moment.
+- **Build 13: December's tree.** In the working tree, untested on device.
+  Changelog line drafted for when the build is called done — it mentions
+  the tree and ornaments only, since presents with tags show for
+  themselves and the surprises are meant to stay surprises:
+  "a tree on the main screen through December, with an ornament for each day"
+- **Build 14: what slipped from 13**, by Adam's call that these go first.
+  Both must ship before the 31st to be seen at all this year.
+  - *Coloured snowflakes*, drifting all the time, some settling on the tree
+    and some on the floor. Gentle enough not to compete with the falling
+    ornaments; probably fewer and slower while those are falling.
+  - *The mystery present*: unlabeled, opening on the 31st alongside the
+    star. What is inside is undecided. Room for it: in front of the trunk,
+    on the floor between the two lids.
+- **The solstice effect is a placeholder** (sky darkens, lights come on for
+  the first time, sky lightens daily after). Adam has not decided what the
+  21st should really be; it lives in `Plan.darkness` and `lights`, and can
+  be swapped before the 21st.
 
 ## decisions
 

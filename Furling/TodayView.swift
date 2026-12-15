@@ -47,16 +47,34 @@ struct TodayView: View {
     /// Halloween can be tried out in advance. Left in the shipped app on
     /// purpose, and not announced.
     @State private var previewHalloween = false
+    /// Long-pressing the number offers a December day, or 1 January, to
+    /// pretend it is, so the tree can be seen on any day in advance. Left in
+    /// the shipped app on purpose like the Halloween one, and not announced.
+    /// 1...31 is that day of December; 32 is 1 January.
+    @State private var pretendDay: Int?
+    @State private var choosingPretendDay = false
+    /// December's tree: when this opening's animation started, and the
+    /// first day whose ornament falls in it.
+    @State private var treeStart: Date?
+    @State private var treeFirstFalling = 1
 
-    /// Today, unless the caption has been long-pressed.
+    /// Today, unless the caption or the number has been long-pressed.
     private var shownDate: Date {
+        let calendar = Calendar.current
+        let year = calendar.component(.year, from: Date())
         if previewHalloween {
-            let calendar = Calendar.current
-            let year = calendar.component(.year, from: Date())
             return calendar.date(from: DateComponents(year: year, month: 10, day: 31, hour: 12)) ?? Date()
+        }
+        if let pretendDay {
+            let parts = pretendDay > 31
+                ? DateComponents(year: year + 1, month: 1, day: 1, hour: 12)
+                : DateComponents(year: year, month: 12, day: pretendDay, hour: 12)
+            return calendar.date(from: parts) ?? Date()
         }
         return Date()
     }
+
+    private var decemberDay: Int? { DecemberTinsel.dayOfDecember(shownDate) }
 
     /// October gets the candy corn and a soft orange background.
     private var isOctober: Bool {
@@ -92,6 +110,7 @@ struct TodayView: View {
                 .monospacedDigit()
                 .contentTransition(.numericText())
                 .animation(.default, value: reading)
+                .onLongPressGesture { choosingPretendDay = true }
 
             Text("miles walked")
                 .font(.title3)
@@ -145,6 +164,10 @@ struct TodayView: View {
             if NovemberLeaves.dayOfNovember(shownDate) != nil {
                 Color.clear.frame(height: 110)
             }
+            // The same for December's tree, which is taller.
+            if decemberDay != nil {
+                Color.clear.frame(height: DecemberTinsel.reservedHeight(width: screenSize.width))
+            }
         }
         .frame(maxWidth: .infinity)
         // The confetti spreads itself across this whole view, so it needs this
@@ -169,9 +192,21 @@ struct TodayView: View {
             if NovemberLeaves.dayOfNovember(shownDate) != nil {
                 NovemberHedge()
             }
+            if let treeStart, let decemberDay {
+                TinselTree(day: decemberDay, firstFalling: treeFirstFalling,
+                           still: reduceMotion, start: treeStart)
+                    .id(treeStart)
+            }
         }
         .sheet(isPresented: $showingSettings) {
             SettingsView()
+        }
+        .sheet(isPresented: $choosingPretendDay) {
+            PretendDayPicker(day: $pretendDay)
+        }
+        .onChange(of: pretendDay) {
+            previewHalloween = false
+            celebrate()
         }
         .task {
             celebrate()
@@ -186,6 +221,17 @@ struct TodayView: View {
                 // snapshot it shows on return, so the app reopens on a bare
                 // hedge rather than flashing yesterday's leaves.
                 leavesStart = nil
+                // December's tree stays, but set back to before today's
+                // ornament falls, which is what the next opening replays.
+                if let decemberDay {
+                    treeFirstFalling = decemberDay
+                    treeStart = .distantFuture
+                }
+            }
+            // Only a real day is remembered, never a pretend one.
+            if phase == .background, pretendDay == nil, previewHalloween == false,
+               let stamp = DecemberTinsel.stamp(Date()) {
+                UserDefaults.standard.set(stamp, forKey: DecemberTinsel.lastSeenKey)
             }
         }
     }
@@ -195,12 +241,29 @@ struct TodayView: View {
         if OctoberOrnament.isHalloween(Date()) { burstStart = Date() }
         // Under Reduce Motion nothing falls, but the leaf bag still shows.
         if NovemberLeaves.dayOfNovember(Date()) != nil { leavesStart = Date() }
+        // The first opening in December drops every ornament so far, later
+        // ones today's alone. A pretend day always drops them all. The last
+        // day seen is written on the way out rather than here, since the
+        // app can come through here twice as it launches.
+        if let decemberDay {
+            let lastSeen = pretendDay == nil
+                ? DecemberTinsel.lastSeenDay(
+                    stamp: UserDefaults.standard.object(forKey: DecemberTinsel.lastSeenKey) as? Int,
+                    on: shownDate)
+                : nil
+            treeFirstFalling = DecemberTinsel.fallingDays(today: decemberDay, lastSeen: lastSeen).lowerBound
+            treeStart = Date()
+        } else {
+            treeStart = nil
+        }
     }
 
-    /// Peach in October, wheat or rust in November, the usual otherwise.
+    /// Peach in October, wheat or rust in November, frost or winter night in
+    /// December, the usual otherwise.
     private var seasonalBackground: Color {
         if isOctober { return .furlingOctoberBackground }
         if NovemberLeaves.dayOfNovember(shownDate) != nil { return .furlingNovemberBackground }
+        if decemberDay != nil { return .furlingDecemberBackground }
         return .furlingBackground
     }
 
@@ -239,6 +302,48 @@ struct TodayView: View {
         reading = await DistanceStore.reading()
         yesterday = await DistanceStore.milesYesterday()
         WidgetCenter.shared.reloadAllTimelines()
+    }
+}
+
+/// The day picker behind a long press on the number: today, the December
+/// days when something new arrives, or 1 January to see it gone again.
+private struct PretendDayPicker: View {
+    @Binding var day: Int?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    row("today", nil)
+                    ForEach(DecemberTinsel.eventDays, id: \.self) { d in row("\(d) December", d) }
+                    row("1 January", 32)
+                } header: {
+                    Text("pretend it's").textCase(nil)
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func row(_ label: String, _ value: Int?) -> some View {
+        Button {
+            day = value
+            dismiss()
+        } label: {
+            HStack {
+                Text(label).foregroundStyle(.primary)
+                Spacer()
+                if day == value {
+                    Image(systemName: "checkmark").foregroundStyle(.tint)
+                }
+            }
+        }
     }
 }
 

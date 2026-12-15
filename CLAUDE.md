@@ -88,9 +88,43 @@ Name is a pun: furlong (distance unit) + the Furlings from Stargate.
   is skipped under Reduce Motion; the hedge stays. The rabbits and their
   Thanksgiving and Black Friday stand-ins are a surprise: the changelog
   mentions only leaves, so leave them out.
+- `Furling/DecemberTinsel.swift` — the December tree ("tinsel"), purely
+  decorative, nothing to do with the distance. All drawn in one `Canvas` in
+  a 390 × 430 scene space scaled to the screen width, sat on the bottom of
+  the safe area, with a spacer (`reservedHeight`) keeping the number centred
+  above the star, as November's spacer does for the hedge. The tree is there
+  from the 1st; one ornament a day falls onto it. The 31 slots are generated
+  once (scratch script: best-candidate spread, jitter, three close pairs)
+  and **hard-coded** in `slots`, bottom to top, no two alike, so they never
+  move; regenerating means re-pasting the whole table. The first opening of
+  the month, or after missed days, drops every ornament not yet seen; later
+  openings the same day replay today's only (`fallingDays`). The last day
+  seen is written in `UserDefaults` as year × 100 + day, and only when the
+  app goes to the background, because `celebrate()` runs twice on launch and
+  writing there would cut the catch-up short. On the way out the tree is set
+  back to before today's ornament, so iOS's snapshot matches what the next
+  opening replays. A red garland spirals up a thirty-first a day. Tagged
+  presents: the 21st (solstice) opens to a darkened sky and the lights
+  coming on, then the sky lightens a tenth a day back to normal on the 31st;
+  the 25th opens to silver tinsel, kept distinct from the garland (thin,
+  vertical, silver, shimmering versus broad, diagonal, red, still). It
+  hangs from every tier's hem, the top one included, and now and then a
+  strand flashes a tiny four-point glint, a few at a time. The
+  star lights on the 31st. Surprises with no present, which stay once
+  arrived: snowman 17th, cocoa on a windowsill 19th, a second window with a
+  poinsettia 20th (smaller and lower than the cocoa one, on the right, so
+  the first isn't alone on the wall; the 20th over the 18th keeps the
+  surprises evenly spread), rabbits on a blanket 23rd, a rabbit stealing the candy cane that hangs on the tree all month
+  28th — kept off the 21st, 25th and 31st. Like November's rabbits they are
+  a surprise: leave them out of the changelog. `hare.fill` faces right as
+  drawn. Long-pressing the number opens a day picker (the December days
+  something arrives, `eventDays`, or 1 January) — **in the shipped app on purpose**, unannounced, like the
+  Halloween long-press; a pretend day always drops every ornament and is
+  never recorded as seen. Under Reduce Motion the day shows finished, with
+  nothing moving.
 - `FurlingTests/` — unit tests for `Changelog.parse` and for the date logic in
-  `OctoberOrnament` and `NovemberLeaves` (Election Day, Thanksgiving, Black
-  Friday). The
+  `OctoberOrnament`, `NovemberLeaves` (Election Day, Thanksgiving, Black
+  Friday) and `DecemberTinsel` (catch-up, slots, solstice). The
   source files are compiled into this target directly
   (the same way `DistanceStore.swift` is shared with the widget), so there is
   no host app.
