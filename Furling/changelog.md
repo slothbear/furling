@@ -4,6 +4,11 @@ Noteworthy changes to Furling are documented here, feeding the new & noteworthy 
 
 This project doesn't use semantic versioning — the marketing version has stayed 1.0 across every TestFlight build so far, so entries are keyed by build number instead.
 
+## [build 13] - 2026-12-14
+
+### added
+- a tree on the main screen through December, with an ornament for each day
+
 ## [build 12] - 2026-11-24
 
 ### added

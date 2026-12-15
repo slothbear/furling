@@ -12,11 +12,6 @@ is recorded in `changelog.md`.
 Intended for the build in progress. If this list stops being short it has
 stopped being true.
 
-- **Build 13: December's tree.** In the working tree, untested on device.
-  Changelog line drafted for when the build is called done — it mentions
-  the tree and ornaments only, since presents with tags show for
-  themselves and the surprises are meant to stay surprises:
-  "a tree on the main screen through December, with an ornament for each day"
 - **Build 14: what slipped from 13**, by Adam's call that these go first.
   Both must ship before the 31st to be seen at all this year.
   - *Coloured snowflakes*, drifting all the time, some settling on the tree
